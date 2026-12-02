@@ -26,6 +26,32 @@ def db():
         conn.close()
 
 
+def _ensure_columns(conn: sqlite3.Connection, table: str, additions: list[tuple[str, str]]) -> None:
+    """Idempotent SQLite ADD COLUMN for databases created before the fork contract."""
+    have = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    for name, ddl in additions:
+        if name not in have:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+
+
+def migrate_schema(conn: sqlite3.Connection) -> None:
+    # 同会话失败重试分叉：站规新增 retry_policy（只允许两种听法）。
+    _ensure_columns(
+        conn,
+        "join_rules",
+        [("retry_policy", "TEXT NOT NULL DEFAULT '同会话重试'")],
+    )
+    # 重试回执必须挂原步号与尝试序号：同一 canonical 步号可有多条 attempt 行。
+    _ensure_columns(
+        conn,
+        "handshake_steps",
+        [
+            ("attempt", "INTEGER NOT NULL DEFAULT 1"),
+            ("retry_of_step", "INTEGER"),
+        ],
+    )
+
+
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(
         """
@@ -65,6 +91,8 @@ def init_schema(conn: sqlite3.Connection) -> None:
           result TEXT NOT NULL,
           at TEXT NOT NULL,
           detail TEXT,
+          attempt INTEGER NOT NULL DEFAULT 1,
+          retry_of_step INTEGER,
           FOREIGN KEY(session_id) REFERENCES join_sessions(id)
         );
         CREATE TABLE IF NOT EXISTS rollback_marks (
@@ -104,7 +132,9 @@ def init_schema(conn: sqlite3.Connection) -> None:
           window_sec INTEGER NOT NULL DEFAULT 120,
           contend TEXT NOT NULL DEFAULT '互斥拒开',
           rollback_default TEXT NOT NULL DEFAULT '收回凭证',
-          rotate_policy TEXT NOT NULL DEFAULT '旧证即废'
+          rotate_policy TEXT NOT NULL DEFAULT '旧证即废',
+          retry_policy TEXT NOT NULL DEFAULT '同会话重试'
         );
         """
     )
+    migrate_schema(conn)

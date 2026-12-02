@@ -30,10 +30,21 @@ export default function Rules() {
             <option>双证宽限</option>
           </select>
         </label>
+        <label>失败分叉（站规硬钉，只能一种听法）
+          <select value={rules.retry_policy || "同会话重试"} onChange={(e) => setRules({ ...rules, retry_policy: e.target.value })}>
+            <option>同会话重试</option>
+            <option>关闸再开</option>
+          </select>
+        </label>
         <button onClick={() => api("/配网规", { method: "POST", body: JSON.stringify(rules) }).then(load).catch((e) => setErr(String(e.message || e)))}>保存</button>
       </div>
       {err && <div className="err">{err}</div>}
-      <p className="mono">当前：窗{rules.window_sec}s · {rules.contend} · {rules.rollback_default} · {rules.rotate_policy}</p>
+      <p className="mono">当前：窗{rules.window_sec}s · {rules.contend} · {rules.rollback_default} · {rules.rotate_policy} · 失败分叉={rules.retry_policy || "同会话重试"}</p>
+      <p className="hint">
+        「同会话重试」：握手单步失败后，本会话仍可按原步号重试，连失败也不换会话；
+        「关闸再开」：失败即收口，同会话再推一律 409 并在核读廊留拒写旁证，只能关闸后另开新会话。
+        两臂语义相反，混用即错账（旧会话与新会话双轨续握）。
+      </p>
     </div>
   );
 }

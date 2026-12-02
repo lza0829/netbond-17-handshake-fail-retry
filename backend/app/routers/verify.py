@@ -9,7 +9,7 @@ router = APIRouter(tags=["核读廊"])
 @router.get("/核读廊")
 def list_proj():
     with db() as conn:
-        return [row_dict(r) for r in conn.execute("SELECT * FROM verify_proj ORDER BY id DESC LIMIT 80").fetchall()]
+        return [row_dict(r) for r in conn.execute("SELECT * FROM verify_proj ORDER BY id DESC LIMIT 500").fetchall()]
 
 
 @router.get("/核读廊/摘要")

@@ -160,6 +160,32 @@ th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
 }
 .stat b { display: block; font-size: 1.35rem; font-family: var(--mono); }
 .stat span { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+button.retry-btn {
+  background: var(--teal-deep);
+  box-shadow: 0 6px 16px rgba(0, 127, 118, 0.25);
+}
+button.retry-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+button.retry-mini { padding: 0.2rem 0.5rem; font-size: 0.76rem; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.rule-chip {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: rgba(0, 168, 154, 0.14);
+  color: var(--teal-deep);
+  border: 1px solid rgba(0, 168, 154, 0.35);
+}
+.rule-chip-close {
+  background: rgba(232, 93, 76, 0.14);
+  color: var(--coral);
+  border-color: rgba(232, 93, 76, 0.4);
+}
+.hint { color: var(--muted); font-size: 0.82rem; line-height: 1.55; margin: 0.1rem 0 0.6rem; }
+.hint a { color: var(--teal-deep); font-weight: 700; }
+.retry-mark { color: var(--teal-deep); font-weight: 800; margin-left: 0.15rem; }
+.muted-text { color: var(--muted); }
 @media (max-width: 720px) {
   .hero, .stage { padding-left: 1rem; padding-right: 1rem; }
 }
